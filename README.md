@@ -5,8 +5,8 @@ Loja online da Fazenda, com os produtos apresentados em 3D. Projecto da **KIAR G
 - Front-end (UI/UX e Arquitetura Técnica): Goven Leya
 - Back-end (API): Artur M. Paulo
 
-> Estado: **partes 1 a 6 concluídas** (fundação, design system, prova de conceito 3D, camada de dados,
-> início + catálogo, produto + carrinho). Por agora a loja funciona com **dados fictícios** (mock), até a API estar pronta.
+> Estado: **partes 1 a 6 concluídas**, **painel /admin** ligado à Fazenda Eco API e **conta do cliente** (`/conta`).
+> A montra da loja continua com dados locais até o catálogo da API ter produtos e endpoints de escrita.
 
 ## Começar
 
@@ -30,28 +30,24 @@ npm run dev          # http://localhost:5173
 
 ### Ligar à API
 
-Copie `.env.example` para `.env.local` e preencha:
-
-```env
-VITE_API_URL=http://localhost:3000/api
-VITE_USE_MOCK=false
-```
-
-Sem `VITE_API_URL` (ou com `VITE_USE_MOCK=true`) a loja usa os dados fictícios de `src/api/mock/`.
+Por omissão, `npm run dev` já liga o painel à API publicada (`/api` → `https://fazenda-eco-server.onrender.com`).
+Para usar uma API local, copie `.env.example` para `.env.local` e mude `API_PROXY_TARGET` (ex.: `http://localhost:8080`).
+A montra da loja continua com os dados locais enquanto `VITE_USE_MOCK` não for `false`.
 
 ## Páginas
 
-| Rota                  | Página                                                                                                                                                 | Parte |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| `/`                   | Início: Hero com 3D, destaques, cabazes, categorias, como funciona, sobre                                                                              | 5     |
-| `/loja`               | Catálogo com filtros (categoria, preço, época, promoções), pesquisa, ordenação e paginação. Os filtros ficam no endereço (`?categoria=frutas&min=500`) | 5     |
-| `/produto/:slug`      | Visualizador 3D + fotos, preço por kg/unidade, stock, quantidade, relacionados                                                                         | 6     |
-| `/cabazes`            | Cabazes da semana                                                                                                                                      | 5     |
-| `/carrinho`           | Quantidades, subtotal, zona e custo de entrega, cupões                                                                                                 | 6     |
-| `/favoritos`          | Produtos guardados                                                                                                                                     | 6     |
-| `/guia`               | Guia de componentes (design system)                                                                                                                    | 2     |
-| `/checkout`, `/conta` | Reservadas (em construção)                                                                                                                             | 7     |
-| `/admin`              | Reservada (em construção)                                                                                                                              | 8     |
+| Rota             | Página                                                                                                                                                 | Parte |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| `/`              | Início: Hero com 3D, destaques, cabazes, categorias, como funciona, sobre                                                                              | 5     |
+| `/loja`          | Catálogo com filtros (categoria, preço, época, promoções), pesquisa, ordenação e paginação. Os filtros ficam no endereço (`?categoria=frutas&min=500`) | 5     |
+| `/produto/:slug` | Visualizador 3D + fotos, preço por kg/unidade, stock, quantidade, relacionados                                                                         | 6     |
+| `/cabazes`       | Cabazes da semana                                                                                                                                      | 5     |
+| `/carrinho`      | Quantidades, subtotal, zona e custo de entrega, cupões                                                                                                 | 6     |
+| `/favoritos`     | Produtos guardados                                                                                                                                     | 6     |
+| `/guia`          | Guia de componentes (design system)                                                                                                                    | 2     |
+| `/conta`         | Conta do cliente: entrar, criar conta, os meus dados e encomendas (Fazenda Eco API)                                                                    | 7     |
+| `/checkout`      | Reservada: precisa do catálogo da API com produtos e apresentações                                                                                     | 7     |
+| `/admin`         | Painel de gestão ligado à Fazenda Eco API (ver secção abaixo)                                                                                          | 8     |
 
 Cupões de teste (mock): `FAZENDA10` (10%), `BEMVINDO` (1 000 Kz a partir de 8 000 Kz), `ENTREGAGRATIS`.
 
@@ -110,6 +106,56 @@ npx gltf-transform optimize entrada.glb public/modelos/tomate.glb \
 Meta: 1 a 3 MB por modelo. Evite a compressão Draco: o descodificador vem de um CDN externo.
 A Meshopt funciona no visualizador, mas convém testar o «Ver em AR» no Android antes de a usar.
 
+## Painel de gestão (/admin) e Fazenda Eco API
+
+O painel em `/admin` gere o e-commerce através da [Fazenda Eco API](https://fazenda-eco-server.onrender.com/docs).
+Entra-se em `/admin/entrar` com uma conta com perfil **ADMINISTRADOR** (o login aceita código 2FA).
+
+| Secção                 | Endpoints da API                                                                                                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visão geral            | `/health/*`, contagens de encomendas, clientes, pedidos B2B, produtos e utilizadores                                                                                                                                 |
+| Encomendas             | `GET /orders`, `GET /orders/{id}`, `PATCH /orders/{id}/state`, `/fulfillment/orders/{id}/preparation/start\|finish`, `/fulfillment/orders/{id}/delivery`, `GET /payments/{id}`, `PATCH /payments/{id}/confirm\|fail` |
+| Catálogo e stock (API) | `GET /catalogue/products`, `/catalogue/products/{id}`, `/catalogue/categories`, `/stock/presentations/{id}/availability` (só leitura)                                                                                |
+| Montra da loja         | Base local no navegador (ver abaixo)                                                                                                                                                                                 |
+| Clientes               | `/identity/clients` (listar, criar, editar)                                                                                                                                                                          |
+| Pedidos B2B            | `/identity/b2b-registration` (listar, registar, decidir com motivo)                                                                                                                                                  |
+| Associações a empresas | `/identity/company-memberships`                                                                                                                                                                                      |
+| Contactos              | `/identity/contacts`                                                                                                                                                                                                 |
+| Crédito comercial      | `GET /credit/eligibility?amount=`                                                                                                                                                                                    |
+| Utilizadores           | `/identity/users` (listar, criar, editar, desactivar)                                                                                                                                                                |
+| Perfis e permissões    | `/identity/access-control/profiles`, `/identity/access-control/permissions`                                                                                                                                          |
+| Funcionários           | `/identity/employees`                                                                                                                                                                                                |
+| A minha conta          | `/identity/users/me`, `/identity/two-factor-auth/*` (2FA com código QR)                                                                                                                                              |
+
+A conta do cliente na loja (`/conta`) usa `/auth/sign-up`, `/auth/sign-in`, `/auth/me`, `/identity/users/me` e `GET /orders`.
+
+**Como o front-end fala com a API (Sprint 05, Missão 03)**
+
+- Cliente HTTP único em `src/api/fazenda/cliente.ts`, com a base URL em `VITE_API_URL` (por omissão `/api`).
+- `/api` é encaminhado para a API: em desenvolvimento pelo Vite (`server.proxy`, alvo em `API_PROXY_TARGET`) e no
+  Render pela regra de rewrite do `render.yaml`. O cookie de sessão `sid` fica assim no domínio da loja, sem depender de
+  CORS nem de cookies de terceiros (loja e API estão em subdomínios diferentes de `onrender.com`).
+- O proxy é obrigatório: a API activa `enableCsrfProtection()` do NestJS, que recusa `POST`/`PATCH`/`DELETE` vindos de
+  outro site (`Sec-Fetch-Site: cross-site`). Através de `/api` o navegador envia `same-origin` e o pedido passa.
+- Sessão validada por `GET /auth/me`. 401 leva ao login, 403 mostra «Sem permissão», 400/409 aparecem junto dos campos.
+- O Swagger ainda não publica os esquemas das respostas (`components.schemas` vazio), por isso
+  `src/api/fazenda/normalizar.ts` lê as respostas de forma tolerante (listas em array ou `{ items, meta }`, nomes de campos
+  alternativos). Quando os esquemas forem publicados, convém gerar os tipos a partir deles.
+
+**Regras da API respeitadas no painel** (lidas no código do back-end)
+
+- Encomendas: «Iniciar preparação» só com a encomenda `CONFIRMADA`, «Concluir» só `EM_PREPARACAO`, «Criar entrega» só
+  `PRONTA_EXPEDICAO`. Encomendas `CANCELADA`/`ENTREGUE` não mudam de estado.
+- Pagamentos: confirmar ou recusar só um pagamento `PENDENTE` de uma encomenda `AGUARDANDO_PAGAMENTO`.
+- Mudar a palavra-passe (`PATCH /identity/users/me`) termina todas as sessões, incluindo a actual.
+- `GET /credit/eligibility` verifica o crédito do cliente da conta com sessão; por isso está também em `/conta`.
+
+**Montra da loja (dados locais)**
+
+A API ainda não tem endpoints para criar produtos, categorias, stock, cabazes, cupões nem zonas de entrega. Até existirem,
+`/admin/loja` gere estes dados numa base local (`src/api/mock/base-local.ts`, guardada no navegador) e a loja mostra-os
+de imediato. As alterações ficam só nesse navegador. «Repor dados de exemplo» volta ao início.
+
 ## Publicação (Render)
 
 A loja é publicada no Render como **site estático**, com a configuração em `render.yaml`:
@@ -157,6 +203,6 @@ Os erros devem vir como `{ "mensagem": "…" }`. Quando o Swagger estiver pronto
 
 ## Próximas partes
 
-7. Checkout e conta do cliente (React Hook Form + Zod, autenticação, encomendas, pagamento)
-8. Painel `/admin` (produtos, stock, encomendas, upload de fotos e `.glb`)
+7. Checkout: criar encomendas com `POST /orders` quando o catálogo da API tiver produtos e apresentações
+8. Painel: gestão de produtos, stock e upload de fotos e `.glb` quando a API tiver esses endpoints
 9. Testes ponta-a-ponta (Playwright), desempenho em telemóveis e publicação no Render

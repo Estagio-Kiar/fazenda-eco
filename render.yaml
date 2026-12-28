@@ -11,11 +11,18 @@ services:
       # O Vite 8 precisa do Node 20.19 ou mais recente
       - key: NODE_VERSION
         value: '22'
-      # Dados fictícios enquanto a API não existir. Quando existir:
-      # VITE_USE_MOCK=false e VITE_API_URL=https://<api>.onrender.com
+      # Endereço da Fazenda Eco API visto pelo navegador: "/api" é encaminhado para a API (regra abaixo),
+      # para o cookie de sessão ficar no domínio da loja.
+      - key: VITE_API_URL
+        value: /api
+      # A montra da loja continua com os dados locais até o catálogo da API ter produtos.
       - key: VITE_USE_MOCK
         value: 'true'
     routes:
+      # Encaminha a API pelo mesmo domínio da loja (tem de vir antes da regra do index.html).
+      - type: rewrite
+        source: /api/*
+        destination: https://fazenda-eco-server.onrender.com/*
       # A loja tem uma só página HTML; o React Router trata as rotas no navegador.
       # Sem esta regra, abrir /loja ou fazer refresh numa página dá 404.
       - type: rewrite
