@@ -1,6 +1,6 @@
 import { ErroApi, type ApiLoja } from '../contrato'
 import type { FiltrosCatalogo, Produto } from '../tipos'
-import { cabazes, categorias, cupoes, produtos, zonasEntrega } from './dados'
+import { base } from './base-local'
 
 /** Simula a latência da rede para vermos os estados de carregamento. */
 const esperar = <T>(valor: T, ms = 250 + Math.random() * 300) =>
@@ -54,43 +54,43 @@ export function filtrarProdutos(lista: Produto[], f: FiltrosCatalogo) {
 export const apiMock: ApiLoja = {
   async listarProdutos(f) {
     const porPagina = f.porPagina ?? 12
-    const filtrados = filtrarProdutos(produtos, f)
+    const filtrados = filtrarProdutos(base().produtos, f)
     const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina))
     const pagina = Math.min(Math.max(1, f.pagina ?? 1), totalPaginas)
     const itens = filtrados.slice((pagina - 1) * porPagina, pagina * porPagina)
     return esperar({ itens, total: filtrados.length, pagina, porPagina, totalPaginas })
   },
   async obterProduto(slug) {
-    return esperar(produtos.find((p) => p.slug === slug) ?? null)
+    return esperar(base().produtos.find((p) => p.slug === slug) ?? null)
   },
   async obterProdutosPorIds(ids) {
-    return esperar(produtos.filter((p) => ids.includes(p.id)))
+    return esperar(base().produtos.filter((p) => ids.includes(p.id)))
   },
   async listarDestaques() {
-    return esperar(produtos.filter((p) => p.destaque))
+    return esperar(base().produtos.filter((p) => p.destaque))
   },
   async listarRelacionados(slug, limite = 8) {
-    const p = produtos.find((x) => x.slug === slug)
+    const p = base().produtos.find((x) => x.slug === slug)
     if (!p) return esperar([])
-    const mesma = produtos.filter((x) => x.categoria === p.categoria && x.id !== p.id)
-    const outras = produtos.filter((x) => x.categoria !== p.categoria && x.destaque)
+    const mesma = base().produtos.filter((x) => x.categoria === p.categoria && x.id !== p.id)
+    const outras = base().produtos.filter((x) => x.categoria !== p.categoria && x.destaque)
     return esperar([...mesma, ...outras].slice(0, limite))
   },
   async listarCategorias() {
-    return esperar(categorias, 100)
+    return esperar(base().categorias, 100)
   },
   async listarCabazes() {
-    return esperar(cabazes)
+    return esperar(base().cabazes)
   },
   async obterCabaz(slug) {
-    return esperar(cabazes.find((c) => c.slug === slug) ?? null)
+    return esperar(base().cabazes.find((c) => c.slug === slug) ?? null)
   },
   async listarZonasEntrega() {
-    return esperar(zonasEntrega, 100)
+    return esperar(base().zonasEntrega, 100)
   },
   async validarCupao(codigo, subtotal) {
     await esperar(null, 400)
-    const c = cupoes.find((x) => x.codigo === codigo.trim().toUpperCase())
+    const c = base().cupoes.find((x) => x.codigo === codigo.trim().toUpperCase())
     if (!c) throw new ErroApi('Este cupão não existe ou já expirou.', 404)
     if (c.minimo && subtotal < c.minimo)
       throw new ErroApi(

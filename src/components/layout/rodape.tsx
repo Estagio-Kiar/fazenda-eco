@@ -58,6 +58,11 @@ export function Rodape() {
                 Como funciona a entrega
               </Link>
             </li>
+            <li>
+              <Link className="hover:text-floresta" to="/admin">
+                Área de gestão
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
