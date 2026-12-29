@@ -28,9 +28,9 @@ mantendo as restantes áreas como estão.
 ## 3. Objectivo do Sprint
 
 Criar a primeira fatia utilizável do módulo Identity no frontend: registo com confirmação de
-email, início e encerramento de sessão, entrada com Google e acesso ao perfil da própria pessoa.
-Preparar a estrutura por feature para evoluir sem misturar regras de identidade com catálogo,
-carrinho ou componentes visuais genéricos.
+email, início e encerramento de sessão, entrada com Google, acesso ao perfil próprio e fluxo de
+registo e gestão de pedidos de empresas B2B. Preparar a estrutura por feature para evoluir sem
+misturar regras de identidade com catálogo, carrinho ou componentes visuais genéricos.
 
 ## 4. Âmbito
 
@@ -44,6 +44,11 @@ carrinho ou componentes visuais genéricos.
 - Integração do início de sessão Google através do redireccionamento da API.
 - Recuperar a sessão e a identidade actual através de `/auth/me`; apresentar e actualizar o
   perfil próprio através dos endpoints `/identity/users/me` disponíveis.
+- Fluxo B2B do módulo Identity: submeter um pedido de registo de empresa e disponibilizar aos
+  utilizadores autorizados a consulta, detalhe e decisão dos pedidos através de
+  `/identity/b2b-registration`.
+- Apresentar os estados pendente, aprovado, rejeitado ou cancelado e recolher motivo quando
+  aplicável, respeitando as validações e permissões da API.
 - Ligar as páginas de identidade às rotas existentes, substituindo a página provisória de
   `/conta` apenas para os fluxos entregues neste Sprint.
 - Estados de carregamento, sucesso e erro, validação dos formulários e testes dos fluxos
@@ -55,9 +60,9 @@ carrinho ou componentes visuais genéricos.
 
 - Alterações ao catálogo, produtos, cabazes, carrinho, favoritos ou checkout.
 - Painel administrativo, dashboards, gestão de stock, encomendas ou pagamentos.
-- Ecrãs administrativos de utilizadores, funcionários, clientes, empresas, perfis ou permissões.
-- Fluxo de registo ou aprovação de empresas B2B; poderá ser planeado numa fase própria de
-  Identity após alinhamento do fluxo de negócio.
+- Gestão CRUD geral de utilizadores, funcionários, clientes, empresas, perfis ou permissões.
+  A excepção é a gestão dos pedidos de registo B2B, que pertence ao módulo Identity e está
+  incluída neste Sprint; não depende da implementação de catálogo, encomendas ou pagamentos.
 - Refactor geral da aplicação ou migração de todas as pastas para a estrutura de referência.
 - Implementação ou alteração de endpoints no backend. Qualquer incompatibilidade de contrato
   deve ser comunicada e alinhada antes de se assumir comportamento no frontend.
@@ -134,7 +139,40 @@ carrinho ou componentes visuais genéricos.
   reconhecida.
 - [ ] A loja pública permanece acessível sem sessão.
 
-### Missão 04 — Perfil próprio, rotas e validação
+### Missão 04 — Registo e gestão de pedidos B2B
+
+- **Prioridade:** Alta
+- **Estado:** Pendente
+- **Descrição:** Integrar o pedido público de registo de empresa e a gestão dos pedidos por
+  utilizadores autorizados, usando exclusivamente os endpoints do módulo Identity.
+
+**Orientações técnicas:**
+
+- `POST /identity/b2b-registration` recebe `nomeEmpresa` e `nif` opcional. A API permite pedido
+  sem sessão e também pedido por utilizador autenticado.
+- `GET /identity/b2b-registration` aceita `page` e `limit`; `GET
+  /identity/b2b-registration/:id` consulta o detalhe.
+- `PATCH /identity/b2b-registration/:id/decision` recebe `estado` (`APROVADO`, `REJEITADO` ou
+  `CANCELADO`) e `motivoDecisao` opcional. A API exige motivo válido para rejeição.
+- A interface não deve presumir autorização administrativa: tratar respostas de acesso negado e
+  deixar a autorização efectiva a cargo do backend.
+- Esta missão cobre os pedidos B2B de Identity, não um painel administrativo geral nem a gestão
+  operacional de empresas fora destes endpoints.
+
+**Critérios de aceitação:**
+
+- [ ] Um visitante ou utilizador autenticado consegue enviar um pedido com os dados válidos e
+  recebe confirmação apenas depois do sucesso da API.
+- [ ] Um utilizador autorizado consegue listar pedidos paginados, consultar um pedido e submeter
+  uma decisão.
+- [ ] O formulário de decisão exige motivo ao rejeitar e mostra correctamente o estado e a
+  mensagem devolvidos pela API.
+- [ ] Erros de validação, acesso negado, pedido já decidido e falha de rede são apresentados
+  claramente, sem simular uma decisão bem-sucedida.
+- [ ] Os fluxos são implementados dentro da feature Identity e testados sem depender de
+  credenciais reais.
+
+### Missão 05 — Perfil próprio, rotas e validação
 
 - **Prioridade:** Média
 - **Estado:** Pendente
@@ -148,7 +186,7 @@ carrinho ou componentes visuais genéricos.
 - [ ] As rotas de conta tratam sessão ausente ou expirada de forma previsível e permitem voltar
   à loja.
 - [ ] Existem testes para registo/verificação, sessão, erros de autenticação e redireccionamento
-  Google; os testes não dependem de credenciais reais.
+  Google e pedidos B2B; os testes não dependem de credenciais reais.
 - [ ] `npm run verificar` passa, ou qualquer falha preexistente fica registada separadamente
   antes da entrega.
 
@@ -156,8 +194,9 @@ carrinho ou componentes visuais genéricos.
 
 - A API expõe actualmente `POST /auth/sign-up`, `POST /auth/sign-up/verify`,
   `POST /auth/sign-in`, `GET /auth/me`, `POST /auth/sign-out` e os caminhos OIDC sob
-  `/auth/oidc`. Confirmar o prefixo público efectivo e o redireccionamento Google no ambiente
-  publicado; não assumir que `/api` faz parte do caminho.
+  `/auth/oidc`. O módulo Identity também expõe `POST`, `GET`, `GET :id` e `PATCH :id/decision`
+  sob `/identity/b2b-registration`. Confirmar o prefixo público efectivo e o redireccionamento
+  Google no ambiente publicado; não assumir que `/api` faz parte do caminho.
 - A sessão usa cookie gerido pelo backend. A integração deve ser validada no navegador com o
   domínio real, CORS e credenciais; não guardar passwords, códigos de verificação ou segredos
   OAuth no armazenamento local.
@@ -176,8 +215,10 @@ carrinho ou componentes visuais genéricos.
 - [ ] Registo com confirmação por email e início de sessão funcional.
 - [ ] Entrada Google e recuperação/encerramento da sessão integrados com a API.
 - [ ] Consulta e actualização do perfil próprio, conforme permitido pelos endpoints.
+- [ ] Submissão e gestão autorizada de pedidos B2B integradas com os endpoints de Identity.
 - [ ] Testes e validação documentada no próprio fluxo de revisão do Sprint.
-- [ ] Nenhuma funcionalidade fora do âmbito Identity alterada.
+- [ ] Nenhuma funcionalidade fora do âmbito Identity alterada; os pedidos B2B incluídos não
+  dependem de módulos operacionais externos.
 
 ## 8. Revisão do Sprint
 
