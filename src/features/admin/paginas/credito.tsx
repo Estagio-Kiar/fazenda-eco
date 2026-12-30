@@ -5,10 +5,10 @@ import { campo, numero } from '@/api/fazenda/normalizar'
 import { fazendaApi } from '@/api/fazenda/recursos'
 import { Button } from '@/components/ui/button'
 import { formatarKz } from '@/lib/format'
-import { Aviso } from '../componentes/aviso'
+import { Aviso } from '@/components/ui/aviso'
 import { CabecalhoPagina } from '../componentes/cabecalho-pagina'
-import { CampoTexto } from '../componentes/campos'
-import { ErrosApi } from '../componentes/formulario'
+import { CampoTexto } from '@/components/ui/campos'
+import { ErrosApi } from '@/components/ui/erros-api'
 import { useMutacao } from '../componentes/mutacao'
 
 const esquema = z.object({

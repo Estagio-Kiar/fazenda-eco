@@ -13,6 +13,7 @@ import { Link, useNavigate } from 'react-router'
 import { mensagemDeErro } from '@/api/fazenda/cliente'
 import { formatarData, idCurto, idDe, texto } from '@/api/fazenda/normalizar'
 import { fazendaApi } from '@/api/fazenda/recursos'
+import { identityApi } from '@/features/identity/api'
 import { SERVICOS_SAUDE } from '@/api/fazenda/tipos'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -148,7 +149,7 @@ export default function VisaoGeral() {
   const utilizadores = useListaApi(K.utilizadores, fazendaApi.utilizadores.listar)
   const clientes = useListaApi(K.clientes, fazendaApi.clientes.listar)
   const encomendas = useListaApi(K.encomendas, fazendaApi.encomendas.listar)
-  const b2b = useListaApi(K.b2b, fazendaApi.b2b.listar)
+  const b2b = useListaApi(K.b2b, () => identityApi.b2b.listar(1, 100))
   const produtos = useQuery({
     queryKey: [...K.catalogo, 'total'],
     queryFn: () => fazendaApi.catalogo.produtos({ limit: 1 }),

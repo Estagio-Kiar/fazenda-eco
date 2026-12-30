@@ -2,7 +2,7 @@ import { RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { eErro, mensagemDeErro } from '@/api/fazenda/cliente'
 import { Button } from '@/components/ui/button'
-import { Aviso } from './aviso'
+import { Aviso } from '@/components/ui/aviso'
 
 /** Mostra o erro de uma consulta, com explicação para 403 e botão para tentar de novo. */
 export function ErroConsulta({

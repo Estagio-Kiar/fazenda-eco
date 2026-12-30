@@ -1,21 +1,15 @@
 import { http } from './cliente'
-import type { DecisaoB2B, EstadoEncomenda, EstadoRegisto, TipoContacto } from './tipos'
+import type { EstadoEncomenda, EstadoRegisto, TipoContacto } from './tipos'
 import type { Registo } from './normalizar'
 
 /**
- * Todos os endpoints da Fazenda Eco API usados pelo front-end, um por função.
+ * Endpoints da Fazenda Eco API usados pelo painel e pela loja, um por função.
+ * Autenticação, perfil próprio e pedidos B2B ficam em src/features/identity/api.ts.
  * Os corpos seguem os esquemas publicados em /docs.
  */
 
 const id = (v: string) => encodeURIComponent(v)
 
-export type DadosLogin = { email: string; password: string; twoFactorCode?: string }
-export type DadosRegisto = {
-  email: string
-  nome: string
-  password: string
-  confirmPassword: string
-}
 export type DadosUtilizador = {
   perfilId?: string
   email?: string
@@ -33,8 +27,6 @@ export type DadosCliente = {
   nif?: string
   estado?: EstadoRegisto
 }
-export type DadosB2B = { nomeEmpresa: string; nif?: string; clienteId?: string }
-export type DadosDecisaoB2B = { estado: DecisaoB2B; motivoDecisao?: string }
 export type DadosFuncionario = {
   userId?: string | null
   nome?: string
@@ -60,13 +52,6 @@ export type DadosEntrega = { endereco: string; observacoes?: string }
 export const fazendaApi = {
   saude: (servico = '') => http.get<Registo>(`/health${servico ? `/${servico}` : ''}`),
 
-  auth: {
-    entrar: (d: DadosLogin) => http.post<Registo>('/auth/sign-in', d, { silenciar401: true }),
-    registar: (d: DadosRegisto) => http.post<Registo>('/auth/sign-up', d),
-    eu: () => http.get<Registo>('/auth/me', { silenciar401: true }),
-    sair: () => http.post('/auth/sign-out', undefined, { silenciar401: true }),
-  },
-
   utilizadores: {
     listar: () => http.get('/identity/users'),
     obter: (i: string) => http.get<Registo>(`/identity/users/${id(i)}`),
@@ -74,9 +59,6 @@ export const fazendaApi = {
     actualizar: (i: string, d: DadosUtilizador) =>
       http.patch<Registo>(`/identity/users/${id(i)}`, d),
     desactivar: (i: string) => http.delete(`/identity/users/${id(i)}`),
-    eu: () => http.get<Registo>('/identity/users/me'),
-    actualizarEu: (d: Pick<DadosUtilizador, 'email' | 'nome' | 'password'>) =>
-      http.patch<Registo>('/identity/users/me', d),
   },
 
   acessos: {
@@ -96,14 +78,6 @@ export const fazendaApi = {
     actualizar: (i: string, d: DadosCliente) =>
       http.patch<Registo>(`/identity/clients/${id(i)}`, d),
     eu: () => http.get<Registo>('/identity/clients/me'),
-  },
-
-  b2b: {
-    listar: () => http.get('/identity/b2b-registration'),
-    obter: (i: string) => http.get<Registo>(`/identity/b2b-registration/${id(i)}`),
-    criar: (d: DadosB2B) => http.post<Registo>('/identity/b2b-registration', d),
-    decidir: (i: string, d: DadosDecisaoB2B) =>
-      http.patch<Registo>(`/identity/b2b-registration/${id(i)}/decision`, d),
   },
 
   funcionarios: {

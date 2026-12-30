@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { formatarData, idCurto, texto } from '@/api/fazenda/normalizar'
 import { fazendaApi } from '@/api/fazenda/recursos'
-import { CampoTexto } from '../componentes/campos'
+import { CampoTexto } from '@/components/ui/campos'
 import { EscolherUtilizador } from '../componentes/escolher'
 import { PaginaRecurso } from '../componentes/pagina-recurso'
 import { K } from '../consultas'
