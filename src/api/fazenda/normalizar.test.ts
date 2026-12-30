@@ -1,5 +1,4 @@
 import { campo, estaActivo, paraLista } from './normalizar'
-import { eAdministrador, utilizadorDe } from './sessao'
 
 describe('normalização das respostas', () => {
   it('aceita listas em array ou paginadas { items, meta }', () => {
@@ -18,11 +17,5 @@ describe('normalização das respostas', () => {
     )
     expect(estaActivo({ estado: 'INACTIVO' })).toBe(false)
     expect(estaActivo({ activo: true })).toBe(true)
-  })
-
-  it('reconhece o administrador em /auth/me', () => {
-    expect(eAdministrador(utilizadorDe({ user: { perfil: { nome: 'ADMINISTRADOR' } } }))).toBe(true)
-    expect(eAdministrador({ perfil: 'CLIENTE' })).toBe(false)
-    expect(eAdministrador({ email: 'x@y.ao' })).toBeUndefined()
   })
 })

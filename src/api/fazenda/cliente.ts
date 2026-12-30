@@ -21,6 +21,8 @@ type Resposta = {
   error?: string
   statusCode?: number
   errorCode?: string
+  /** Código de domínio, ex.: TWO_FACTOR_REQUIRED no início de sessão. */
+  code?: string
 }
 
 const MENSAGENS: Record<number, string> = {
@@ -60,7 +62,7 @@ export class ErroHttp extends Error {
     super(principal)
     this.name = 'ErroHttp'
     this.estado = estado
-    this.codigo = corpo?.errorCode
+    this.codigo = corpo?.code ?? corpo?.errorCode
     this.detalhes = detalhes
     this.campos = campos
   }

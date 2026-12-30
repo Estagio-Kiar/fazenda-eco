@@ -62,7 +62,11 @@ export const router = createBrowserRouter([
       { path: 'cabazes', lazy: pagina(() => import('@/features/cabazes/pagina-cabazes')) },
       { path: 'carrinho', lazy: pagina(() => import('@/features/carrinho/pagina-carrinho')) },
       { path: 'favoritos', lazy: pagina(() => import('@/features/favoritos/pagina-favoritos')) },
-      { path: 'conta', lazy: pagina(() => import('@/features/conta/pagina-conta')) },
+      { path: 'conta', lazy: pagina(() => import('@/features/identity/paginas/pagina-conta')) },
+      {
+        path: 'conta/empresa',
+        lazy: pagina(() => import('@/features/identity/paginas/pagina-empresa')),
+      },
       {
         path: 'checkout',
         element: (

@@ -2,7 +2,7 @@ import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import { idCurto, idDe, texto } from '@/api/fazenda/normalizar'
 import { fazendaApi } from '@/api/fazenda/recursos'
 import { K, useListaApi } from '../consultas'
-import { CampoEscolha, CampoTexto } from './campos'
+import { CampoEscolha, CampoTexto } from '@/components/ui/campos'
 
 /** Lista de escolha alimentada por um endpoint da API; se a lista falhar, aceita o UUID escrito à mão. */
 function EscolhaApi({
